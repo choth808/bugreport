@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/space_marine2_bug_fixes.html" }
+  ]
+}

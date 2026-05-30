@@ -1,0 +1,373 @@
+
+<h2 class="sr-only">Space Marine 2 패치별 수정된 버그 목록</h2>
+<style>
+  .bfix-wrap { padding: 1rem 0; font-size: 14px; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
+  .ftag { padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-primary); transition: all .15s; }
+  .ftag:hover { background: var(--color-background-secondary); }
+  .ftag.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+  .stats-row { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 16px; flex: 1; min-width: 100px; }
+  .stat-card .val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-card .lbl { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .patch-section { margin-bottom: 1.25rem; }
+  .patch-header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--border-radius-md); margin-bottom: 6px; cursor: pointer; }
+  .patch-header.major { background: var(--color-background-info); }
+  .patch-header.hotfix { background: var(--color-background-secondary); }
+  .patch-label { font-size: 13px; font-weight: 500; }
+  .patch-header.major .patch-label { color: var(--color-text-info); }
+  .patch-header.hotfix .patch-label { color: var(--color-text-secondary); }
+  .patch-count { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--color-background-primary); color: var(--color-text-secondary); }
+  .bug-list { padding: 0 4px; }
+  .bug-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 6px; margin-bottom: 3px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .bug-item:hover { background: var(--color-background-secondary); }
+  .bug-cat { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; margin-right: 2px; flex-shrink: 0; }
+  .cat-perk { background: #EEEDFE; color: #3C3489; }
+  .cat-ai { background: #FAECE7; color: #993C1D; }
+  .cat-crash { background: #FCEBEB; color: #A32D2D; }
+  .cat-ui { background: #F1EFE8; color: #444441; }
+  .cat-net { background: #E6F1FB; color: #185FA5; }
+  .cat-gameplay { background: #EAF3DE; color: #3B6D11; }
+  .cat-pvp { background: #FBEAF0; color: #993556; }
+  .cat-map { background: #E1F5EE; color: #0F6E56; }
+  .cat-weapon { background: #FAEEDA; color: #854F0B; }
+  .bug-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+  .search-box { width: 100%; box-sizing: border-box; margin-bottom: 1rem; padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; background: var(--color-background-primary); color: var(--color-text-primary); }
+  .no-result { text-align: center; color: var(--color-text-secondary); padding: 2rem; font-size: 13px; }
+  .hidden { display: none; }
+</style>
+
+<div class="bfix-wrap">
+  <input class="search-box" id="search" placeholder="버그 검색... (예: perk, 크래시, Assault)" oninput="render()">
+  <div class="filter-row" id="filters"></div>
+  <div class="stats-row" id="stats"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const CAT = {
+  perk: { label: 'Perk', cls: 'cat-perk' },
+  ai: { label: 'AI/적', cls: 'cat-ai' },
+  crash: { label: '크래시/안정성', cls: 'cat-crash' },
+  ui: { label: 'UI/로컬', cls: 'cat-ui' },
+  net: { label: '네트워크', cls: 'cat-net' },
+  gameplay: { label: '게임플레이', cls: 'cat-gameplay' },
+  pvp: { label: 'PvP', cls: 'cat-pvp' },
+  map: { label: '맵/지형', cls: 'cat-map' },
+  weapon: { label: '무기', cls: 'cat-weapon' },
+};
+
+const data = [
+  { patch: '3.0', type: 'major', bugs: [
+    { cat: 'gameplay', text: '봇 끼임 및 탄약 관련 문제 수정' },
+    { cat: 'perk', text: 'Fencing 무기 패리 판정 버그 수정' },
+    { cat: 'ui', text: '일부 챕터 기본 색상 오류 수정' },
+    { cat: 'gameplay', text: '진행 불가 버그 및 충돌 문제 다수 수정' },
+    { cat: 'gameplay', text: '저장 데이터 손실 관련 문제 수정' },
+    { cat: 'weapon', text: '탄약 복제 악용 수정' },
+    { cat: 'gameplay', text: '체력 회복 악용 수정' },
+    { cat: 'ui', text: 'UI / 애니메이션 / 로컬라이징 다수 수정' },
+  ]},
+  { patch: '3.1', type: 'hotfix', bugs: [
+    { cat: 'crash', text: '여러 크래시 수정' },
+    { cat: 'gameplay', text: '일부 CPU에서 심한 스터터링 발생하던 문제 수정' },
+    { cat: 'gameplay', text: 'Linux / Steam Deck 실행 불가 문제 수정' },
+    { cat: 'gameplay', text: '동적 해상도 + 울트라와이드 화면 관련 문제 수정' },
+    { cat: 'gameplay', text: '업스케일러가 잘못된 해상도 값을 사용하던 문제 수정' },
+  ]},
+  { patch: '4.0', type: 'major', bugs: [
+    { cat: 'pvp', text: 'PvP에서 Power Fist 짧은 차지 공격이 과도한 피해를 주던 문제 수정' },
+    { cat: 'ui', text: '여러 색상 표시 문제를 로어에 맞게 수정' },
+    { cat: 'perk', text: 'Perk / Trial / 사운드 / UI / 애니메이션 / 로컬라이징 다수 수정' },
+    { cat: 'gameplay', text: '저장 손실 관련 문제 수정' },
+    { cat: 'crash', text: '크래시 / 접속 끊김 / 컨트롤러·Steam Input 문제 수정' },
+  ]},
+  { patch: '4.1', type: 'hotfix', bugs: [
+    { cat: 'gameplay', text: '구르기 거리가 4.0에서 의도치 않게 짧아진 버그 수정' },
+    { cat: 'gameplay', text: 'Lethal 보상 데칼 해금 불가 버그 수정' },
+    { cat: 'crash', text: '크래시 수정 및 안정성 개선' },
+  ]},
+  { patch: '4.5', type: 'major', bugs: [
+    { cat: 'weapon', text: 'Plasma Incinerator 특정 버전이 열을 전혀 발생시키지 않던 버그 수정' },
+    { cat: 'perk', text: '적 처치 시 일부 perk가 정상 발동하지 않던 문제 수정' },
+    { cat: 'perk', text: '특정 체력 임계값에서 무기 perk가 발동하지 않던 문제 수정' },
+    { cat: 'gameplay', text: '재시작 후 DLC 코스메틱이 다시 잠기는 문제 수정' },
+    { cat: 'perk', text: 'Sniper perk Targeted Shot이 무기 교체 후 작동하지 않던 문제 수정' },
+    { cat: 'gameplay', text: 'Sniper 은신이 사격 후 드물게 해제되지 않던 문제 수정' },
+    { cat: 'pvp', text: 'PvP에서 다른 플레이어 음소거가 불가능하던 문제 수정' },
+    { cat: 'net', text: '불안정한 연결 상태에서 서버 연결 끊기던 문제 수정' },
+    { cat: 'crash', text: '크래시 수정 및 안정성 개선' },
+  ]},
+  { patch: '5.0', type: 'major', bugs: [
+    { cat: 'ai', text: 'Fall of Atreus 맵 적 끼임 및 충돌 문제 다수 수정' },
+    { cat: 'weapon', text: 'Combat Knife 차지 공격 관련 버그 수정' },
+    { cat: 'gameplay', text: 'Heavy 주무기가 중도참가 후 발사되지 않는 문제 수정' },
+    { cat: 'ai', text: 'Heldrake / Hierophant / Imurah 피해 판정 관련 문제 수정' },
+    { cat: 'weapon', text: 'Neo-Volkite Pistol 폭발 연쇄로 인한 성능 문제 수정' },
+    { cat: 'gameplay', text: 'Block 자세를 적 이중공격이 관통하던 문제 수정' },
+    { cat: 'perk', text: 'Perk 스택 및 발동 관련 다수 수정' },
+    { cat: 'crash', text: '크래시 수정 및 안정성 개선' },
+  ]},
+  { patch: '5.1', type: 'hotfix', bugs: [
+    { cat: 'weapon', text: 'Fencing 무기 Perfect Parry 판정 시간이 5.0 이후 의도보다 짧아진 문제 수정 (복구)' },
+    { cat: 'net', text: 'PC에서 서버 문제로 조작 불능이 발생하던 문제 수정' },
+    { cat: 'gameplay', text: '패치 후 키보드 매핑이 초기화되던 문제 수정' },
+    { cat: 'gameplay', text: 'Ability 버튼 조작키 변경이 불가능하던 문제 수정' },
+    { cat: 'gameplay', text: 'Jump Pack이 드물게 1회 이상 충전을 소모하던 문제 수정' },
+    { cat: 'weapon', text: 'Chainsword Artificer 버전이 의도보다 높은 피해를 주던 문제 수정' },
+    { cat: 'gameplay', text: 'Campaign Skyfire Part 2에서 스크립트가 드물게 시작되지 않던 문제 수정' },
+    { cat: 'ui', text: '"Iron Hands Steel" 엠블럼 색상이 검정 대신 빨강으로 나오던 문제 수정' },
+    { cat: 'crash', text: '여러 크래시 수정' },
+  ]},
+  { patch: '6.0', type: 'major', bugs: [
+    { cat: 'perk', text: 'Tactical Auspex Scan 관련 버그 수정' },
+    { cat: 'perk', text: '일부 피해 보너스 스택 오류 수정' },
+    { cat: 'weapon', text: 'Grenade Launcher Emperor\'s Vengeance perk — 탄약 전체 회복이 아닌 1발만 회복하도록 수정' },
+    { cat: 'perk', text: 'Assault Armour Reinforcement의 과도한 방어구 회복 수정' },
+    { cat: 'gameplay', text: 'Gun Strike 취소 문제 수정' },
+    { cat: 'gameplay', text: 'Heavy가 sprint 중 Iron Halo를 켜고 끌 수 없던 문제 수정' },
+    { cat: 'gameplay', text: 'Parry와 melee attack을 동시에 누르면 아무 행동도 안 나가던 희귀 문제 수정' },
+    { cat: 'pvp', text: 'PvP에서 Heavy Iron Halo 관련 버그 수정' },
+    { cat: 'pvp', text: 'PvP 종료 후 Battle Barge 무한 로딩 문제 수정' },
+    { cat: 'map', text: 'PvP 맵 충돌 문제 다수 수정' },
+    { cat: 'crash', text: '크래시 수정' },
+    { cat: 'gameplay', text: 'capsule shadow 기술 문제 수정' },
+    { cat: 'ui', text: 'Dark Angels DLC 견갑 엠블럼 색상 오류 수정' },
+  ]},
+  { patch: '6.1', type: 'hotfix', bugs: [
+    { cat: 'crash', text: '여러 크래시 수정' },
+    { cat: 'net', text: '다양한 접속 문제 수정' },
+    { cat: 'ai', text: 'Biovore가 생성한 지뢰가 드물게 파괴 불가능해지는 문제 수정' },
+    { cat: 'gameplay', text: '모드 적용 게임이 오프라인 모드로 강제 고정되던 문제 수정' },
+    { cat: 'perk', text: 'Unyielding Ceramite perk가 Armour Boost로 얻은 방어구를 삭제하던 문제 수정' },
+    { cat: 'ui', text: 'Biovore 대상 Volkite VFX가 정상 출력되지 않던 문제 수정' },
+    { cat: 'pvp', text: 'PvP 음악이 멈추지 않고 계속 고정되던 문제 수정' },
+  ]},
+  { patch: '6.2', type: 'hotfix', bugs: [
+    { cat: 'ai', text: 'AI Director가 너무 오랫동안 과도한 spore mine을 생성하던 문제 수정' },
+    { cat: 'gameplay', text: 'Assault가 Jump Pack 사용 후 뒤로 순간이동하던 문제 수정' },
+    { cat: 'perk', text: 'Tactical Heightened Vigour perk가 Perfect Parry / Block으로 발동하지 않던 문제 수정' },
+    { cat: 'weapon', text: 'Occulus Bolt Carbine 특정 버전의 확산 수치 오류 수정' },
+    { cat: 'weapon', text: 'Multi-Melta 연사력 버전이 연사력 증가를 실제로 받지 못하던 문제 수정' },
+    { cat: 'ui', text: '방어구 파츠 및 엠블럼 관련 표시 오류 다수 수정' },
+  ]},
+  { patch: '7.0', type: 'major', bugs: [
+    { cat: 'ai', text: 'Carnifex / Helbrute Perfect Parry 후 Gun Strike 표식이 뜨지 않던 문제 수정' },
+    { cat: 'gameplay', text: 'Gun Strike 오발 문제 수정' },
+    { cat: 'gameplay', text: 'Jump Pack 타겟 변경 문제 수정' },
+    { cat: 'gameplay', text: 'Ordeal 카운트 미집계 문제 수정' },
+    { cat: 'perk', text: 'Perk가 설명보다 낮은 보너스를 주거나 발동하지 않던 다수 문제 수정' },
+    { cat: 'crash', text: '크래시 수정 / 접속 안정성 개선' },
+  ]},
+  { patch: '7.1', type: 'hotfix', bugs: [
+    { cat: 'crash', text: '여러 크래시 수정' },
+    { cat: 'net', text: '여러 접속 문제 수정' },
+    { cat: 'gameplay', text: 'Assault Relic Regalia가 Prestige 4 보상으로 잠기던 문제 수정' },
+    { cat: 'perk', text: 'Vanguard Prestige Perk Exigency Charge 보너스가 제대로 발동하지 않던 문제 수정' },
+    { cat: 'perk', text: 'Sniper Prestige Perk Versatile Precision 쿨다운이 15초보다 길어지던 문제 수정' },
+    { cat: 'perk', text: 'Heavy Prestige Perk Auxiliary Reload가 Extremis 이상 처치 시 발동하지 않던 문제 수정' },
+  ]},
+  { patch: '7.2', type: 'hotfix', bugs: [
+    { cat: 'net', text: '여러 네트워크 문제 수정' },
+    { cat: 'gameplay', text: 'Operation 종료 시 발생하던 블랙스크린 문제 수정' },
+    { cat: 'ui', text: 'Heavy Auxiliary Ammunition 설명 수치 오류 수정' },
+    { cat: 'perk', text: 'Bulwark perk가 아군 오사(friendly fire)로 발동될 수 있던 문제 수정' },
+    { cat: 'ai', text: 'Hive Tyrant가 특정 상황에서 돌진 애니메이션에 갇히던 문제 수정' },
+  ]},
+  { patch: '8.0', type: 'major', bugs: [
+    { cat: 'ai', text: 'Neurothrope Warp Storm 후속 폭발이 플레이어를 heavy hit로 스턴락하던 문제 수정' },
+    { cat: 'crash', text: '크래시 수정 및 안정성 개선' },
+    { cat: 'net', text: '매치메이킹 / 네트워크 안정성 수정' },
+  ]},
+  { patch: '8.1', type: 'hotfix', bugs: [
+    { cat: 'crash', text: '여러 크래시 수정' },
+    { cat: 'net', text: '연결 끊김을 유발하던 여러 문제 수정' },
+    { cat: 'gameplay', text: 'Siege Mode 25웨이브 이상 완료 보상이 해금되지 않던 문제 수정' },
+    { cat: 'map', text: 'Siege Mode 맵 지형 끼임 / 충돌 / 이동 불편 다수 수정' },
+    { cat: 'gameplay', text: 'Siege 무한 웨이브에서 랜덤 적이 비정상적으로 빠르게 강해져 원샷 사망 유발하던 문제 수정' },
+    { cat: 'gameplay', text: 'Siege 진행 중 참가 시 난이도 modifier가 제대로 적용되지 않던 문제 수정' },
+    { cat: 'ui', text: '색상 프리셋 변경 불가 UI 버그 수정' },
+  ]},
+  { patch: '9.0', type: 'major', bugs: [
+    { cat: 'weapon', text: 'Power Sword 자세 전환이 특정 애니메이션 중 이상하게 작동하던 문제 수정' },
+    { cat: 'gameplay', text: 'Heavy가 Heavy Stance 진입 시 Plasma Incinerator 차지 진행도가 초기화되던 문제 수정' },
+    { cat: 'ai', text: 'Neurothrope 빔이 드물게 과도한 피해를 주던 문제 수정' },
+    { cat: 'ai', text: 'Lictor가 드물게 무적 상태로 스폰되던 문제 수정' },
+    { cat: 'ai', text: 'Cultist Sniper가 드물게 두 번 발사하던 문제 수정' },
+    { cat: 'gameplay', text: 'Perfect Parry 후 Gun Strike 표시가 드물게 안 뜨던 문제 수정' },
+    { cat: 'perk', text: 'Battle Focus가 Perfect Block / Perfect Parry로 드물게 발동하지 않던 문제 수정' },
+    { cat: 'perk', text: 'Blocking 무기가 Perfect Parry 후 적에게 받는 피해 증가 디버프를 적용하지 않던 문제 수정' },
+    { cat: 'ui', text: '폭발 / 연기 VFX가 큰 구체처럼 보이던 문제 수정' },
+    { cat: 'ui', text: '로딩 화면 봇과 실제 스테이지 봇이 일치하지 않던 문제 수정' },
+    { cat: 'map', text: 'Siege Mode 적 스폰 문제 / 지점 끼임 / 다음 구역 진행 불가 / 맵 충돌 다수 수정' },
+    { cat: 'ui', text: '무릎 보호대 데칼 삽입 불가 만든 이전 수정 사항을 되돌림' },
+    { cat: 'crash', text: '크래시 수정 / 전반적 안정성 개선' },
+  ]},
+  { patch: '10.0', type: 'major', bugs: [
+    { cat: 'weapon', text: '구르기 중 Plasma 피해를 받지 않던 버그 수정' },
+    { cat: 'weapon', text: 'Thunder Hammer 사거리 과다 문제 수정' },
+    { cat: 'perk', text: 'Adrenaline Surge가 Block 무기로 적을 stagger하지 못하던 문제 수정' },
+    { cat: 'perk', text: 'Battle Focus + Perfect Parry 관련 Auspex Scan 적용 문제 수정' },
+    { cat: 'gameplay', text: 'Assault Jump Pack 착지 실패 문제 수정' },
+    { cat: 'ai', text: 'Carnifex가 지나치게 공격적이고 원거리 공격이 과도하게 정확하던 문제 수정' },
+    { cat: 'map', text: 'Siege Mode / Reliquary 맵 지오메트리·적 끼임 수정' },
+    { cat: 'crash', text: '크래시 / 접속 안정성 개선' },
+  ]},
+  { patch: '10.1', type: 'hotfix', bugs: [
+    { cat: 'ai', text: 'Trygon Prime이 Stratagem 모드에서 보스 아레나를 떠나 Cadian을 공격하던 문제 수정' },
+    { cat: 'perk', text: 'Tactical Emperor\'s Vengeance가 Heroic Bolt Rifle / Combi-Melta의 Melta Charge를 회복하지 않던 문제 수정' },
+    { cat: 'gameplay', text: 'Stratagems가 오프라인에서 작동하지 않던 문제 수정' },
+    { cat: 'pvp', text: 'Helbrute Onslaught에서 클래스 선택 후 블랙스크린이 생기던 희귀 문제 수정' },
+    { cat: 'crash', text: '크래시 수정 및 안정성 개선' },
+    { cat: 'ui', text: 'Slash Momentum 설명 수치 오류 수정' },
+    { cat: 'gameplay', text: 'Operation Vortex: Vortex Beast 처치 시 Armoury Data 보상 미지급 버그 수정' },
+  ]},
+  { patch: '10.2', type: 'hotfix', bugs: [
+    { cat: 'gameplay', text: 'Daily Stratagems에 표시된 것보다 더 많은 Battlefield Conditions가 붙던 문제 수정' },
+    { cat: 'ai', text: 'Exfiltration에서 봇이 엘리베이터에 들어가지 않던 문제 수정' },
+    { cat: 'perk', text: 'Perk가 아군에게 피해를 주던 문제 수정 (Assault Ascension friendly fire 포함)' },
+    { cat: 'weapon', text: 'Power Axe에서 Power Wave perk 선택 시 Power Backstep 피해량 오류 수정' },
+    { cat: 'pvp', text: 'PvP 접속 문제 수정' },
+  ]},
+  { patch: '11.0', type: 'major', bugs: [
+    { cat: 'ai', text: 'Chaos Spawn 헤드샷이 client-side hit detection 무기에서 등록되지 않던 문제 수정' },
+    { cat: 'perk', text: 'Vanguard Restless Fortitude가 Grapnel Launcher 처형 시 발동하지 않던 문제 수정' },
+    { cat: 'gameplay', text: 'Sniper 능력이 피격 후 재충전 / 작동을 멈추던 희귀 문제 수정' },
+    { cat: 'gameplay', text: 'Lictor에게 Perfect Dodge 후 Gun Strike를 사용할 수 없던 문제 수정' },
+    { cat: 'perk', text: 'Assault Overcharge가 Thunder Hammer 외 무기 차지 공격에 적용되지 않던 문제 수정' },
+    { cat: 'perk', text: 'Combat Knife / Power Sword / Thunder Hammer perk 관련 다수 버그 수정' },
+    { cat: 'crash', text: '크래시 수정 / 메모리 최적화 / 접속 개선' },
+  ]},
+  { patch: '11.1', type: 'hotfix', bugs: [
+    { cat: 'pvp', text: 'Assault 신규 Dash 공격이 PvP에서 어떤 근접 무기로든 원샷 가능하던 문제 수정' },
+    { cat: 'weapon', text: 'hip fire 정확도 문제 수정' },
+    { cat: 'ui', text: '아이템 정렬 문제 수정' },
+    { cat: 'map', text: 'Reclamation 지오메트리 문제 수정' },
+    { cat: 'crash', text: '크래시 수정' },
+  ]},
+  { patch: '11.2', type: 'hotfix', bugs: [
+    { cat: 'weapon', text: 'Sanctified Wrath Reliquary 피해 보너스가 덧셈이 아닌 곱연산으로 적용되도록 수정 (의도된 방식으로 복구)' },
+    { cat: 'pvp', text: 'PvP에서 일부 텍스처가 제대로 로딩되지 않던 문제 수정' },
+    { cat: 'crash', text: '크래시 수정' },
+  ]},
+  { patch: '12.0', type: 'major', bugs: [
+    { cat: 'weapon', text: 'Omnissian Axe 반응성 / 피해량 / perk 발동 관련 다수 문제 수정 (PTS 피드백 반영)' },
+    { cat: 'perk', text: 'Armour Siphon / Expose / Mighty Blast / Explosive Strike perk 관련 문제 수정' },
+    { cat: 'gameplay', text: 'Tarantula Sentry Gun 난이도별 HP/피해 이중 스케일링 오류 수정' },
+    { cat: 'weapon', text: 'Bolt Sniper Rifle / Las Fusil이 초장거리에서 빗나가던 문제 수정' },
+    { cat: 'gameplay', text: '잡기 애니메이션 중 Contested Health가 사라지던 문제 수정' },
+  ]},
+  { patch: '12.1', type: 'hotfix', bugs: [
+    { cat: 'perk', text: 'Techmarine Replenishing Salvo — 장비 최대치 시 쿨다운이 비정상 발동하던 문제 수정' },
+    { cat: 'perk', text: 'Techmarine Decapitating Stratagem — 첫 발 운 좋게 처치 시 쿨다운이 낭비되던 문제 수정' },
+    { cat: 'gameplay', text: 'Disruption에서 Heldrake 장면 이후 진행이 막히던 소프트락 수정' },
+    { cat: 'ui', text: 'Voice Pack VO 볼륨이 다른 VO보다 낮던 문제 수정' },
+    { cat: 'gameplay', text: 'Tarantula turret이 활성화 후 약간 움직이던 문제 수정' },
+    { cat: 'map', text: 'Disruption 충돌 문제 다수 수정' },
+    { cat: 'crash', text: '크래시 수정' },
+  ]},
+  { patch: '12.2', type: 'hotfix', bugs: [
+    { cat: 'perk', text: 'Techmarine Counteroffensive Protocols가 Lethal Perimeter와 제대로 작동하지 않던 문제 수정' },
+    { cat: 'weapon', text: 'Heavy Bolt Rifle Able Reload가 Techmarine ability와 발동하지 않던 문제 수정' },
+    { cat: 'weapon', text: 'Omnissian Axe Static Charge가 피해를 증가시키지 않고 오히려 감소시키던 문제 수정' },
+    { cat: 'ui', text: 'Healing Injector 사용 후 blur 효과가 무한히 남던 문제 수정' },
+    { cat: 'perk', text: 'Techmarine Decapitating Stratagem 쿨다운 문제 수정 (추가 수정)' },
+    { cat: 'ui', text: 'Heroic Heavy Bolter에 Ultramarines DLC 무기 스킨 장착 불가 문제 수정' },
+    { cat: 'gameplay', text: 'Steam Deck 낮은 FPS 및 CPU 100% 사용률 문제 수정' },
+  ]},
+  { patch: '12.3', type: 'hotfix', bugs: [
+    { cat: 'ai', text: 'AI Director가 Terminus 전투 중에도 stray Extremis 스폰 및 증원 호출을 허용하던 문제 수정' },
+    { cat: 'crash', text: '여러 크래시 수정' },
+  ]},
+  { patch: '13.0', type: 'major', bugs: [
+    { cat: 'weapon', text: 'Power Axe Power Wave perk 미작동 수정' },
+    { cat: 'weapon', text: '보조무기 건스트라이크 피해량이 몸샷 재조정으로 비정상 변동 — 핫픽스 예정 명시' },
+    { cat: 'ai', text: 'Vortex Beast 헤드샷 판정 영역 추가' },
+    { cat: 'perk', text: 'Techmarine Methodical Destruction이 Sanctified Wrath Reliquary로 발동하지 않던 문제 수정' },
+  ]},
+  { patch: '13.1', type: 'hotfix', bugs: [
+    { cat: 'weapon', text: '보조무기 건스트라이크 피해량 13.0 이전 수치로 복구 (몸샷 재조정 부작용)' },
+    { cat: 'crash', text: '크래시 수정 (콘솔 프랑스어/스페인어 음성 선택 시 충돌 포함)' },
+    { cat: 'perk', text: '로드아웃 변경 후 일부 특전 쿨다운 초기화되던 버그 수정' },
+    { cat: 'perk', text: '로드아웃 변경 후 일부 특전 작동하지 않던 버그 수정' },
+    { cat: 'perk', text: '파이어블래스터 특전 일부가 파이어블래스터 캐니스터 장비에 영향 주던 문제 수정' },
+    { cat: 'gameplay', text: 'Siege Mode 서보 스컬 목표 관련 여러 문제 수정' },
+    { cat: 'gameplay', text: '시련 "탄약 보존"이 처치만 집계하던 문제 수정 (무력화 사격도 집계)' },
+    { cat: 'net', text: '호스트 이전 관련 여러 문제 수정' },
+    { cat: 'gameplay', text: 'Siege Mode 징발 단말기에서 수류탄 구매 시 파이어블래스터 캐니스터가 생성되지 않던 버그 수정' },
+    { cat: 'map', text: 'Purification 맵 지형 문제 수정' },
+  ]},
+];
+
+let activeFilter = 'all';
+
+function getTotalCount() { return data.reduce((s,p)=>s+p.bugs.length,0); }
+function getCatCount(cat) { return data.reduce((s,p)=>s+p.bugs.filter(b=>b.cat===cat).length,0); }
+function getCrashCount() { return getCatCount('crash'); }
+function getPerkCount() { return getCatCount('perk'); }
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const content = document.getElementById('content');
+  const stats = document.getElementById('stats');
+  let total = 0, shown = 0;
+  data.forEach(p=>{ total+=p.bugs.length; });
+
+  let html = '';
+  data.forEach(p => {
+    const filtered = p.bugs.filter(b => {
+      const catOk = activeFilter === 'all' || b.cat === activeFilter;
+      const qOk = !q || b.text.toLowerCase().includes(q) || p.patch.includes(q);
+      return catOk && qOk;
+    });
+    if (!filtered.length) return;
+    shown += filtered.length;
+    const typeClass = p.type;
+    html += `<div class="patch-section">
+      <div class="patch-header ${typeClass}">
+        <span class="patch-label">${p.type==='hotfix'?'⚡ Hotfix':'📦 Patch'} ${p.patch}</span>
+        <span class="patch-count">${filtered.length}건</span>
+      </div>
+      <div class="bug-list">`;
+    filtered.forEach(b => {
+      const catInfo = CAT[b.cat];
+      html += `<div class="bug-item">
+        <span class="bug-cat ${catInfo.cls}">${catInfo.label}</span>
+        <span class="bug-text">${b.text}</span>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+  if (!html) html = '<div class="no-result">검색 결과가 없습니다.</div>';
+  content.innerHTML = html;
+
+  stats.innerHTML = `
+    <div class="stat-card"><div class="val">${shown}</div><div class="lbl">표시된 수정 건수</div></div>
+    <div class="stat-card"><div class="val">${total}</div><div class="lbl">전체 수정 건수</div></div>
+    <div class="stat-card"><div class="val">${data.length}</div><div class="lbl">패치 수</div></div>
+  `;
+}
+
+function buildFilters() {
+  const row = document.getElementById('filters');
+  const counts = {};
+  Object.keys(CAT).forEach(k=>{ counts[k]=getCatCount(k); });
+  const total = getTotalCount();
+  let html = `<button class="ftag active" onclick="setFilter('all')">전체 (${total})</button>`;
+  Object.entries(CAT).forEach(([k,v]) => {
+    html += `<button class="ftag" onclick="setFilter('${k}')">${v.label} (${counts[k]})</button>`;
+  });
+  row.innerHTML = html;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.ftag').forEach(el => {
+    el.classList.toggle('active', el.textContent.startsWith(f==='all'?'전체': CAT[f]?.label || ''));
+  });
+  render();
+}
+
+buildFilters();
+render();
+</script>
