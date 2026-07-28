@@ -297,6 +297,44 @@ const data = [
     { cat: 'gameplay', text: 'Siege Mode 징발 단말기에서 수류탄 구매 시 파이어블래스터 캐니스터가 생성되지 않던 버그 수정' },
     { cat: 'map', text: 'Purification 맵 지형 문제 수정' },
   ]},
+  { patch: '13.2', type: 'hotfix', bugs: [
+    { cat: 'gameplay', text: '일부 경우 Siege Mode 주간 보상이 지급되지 않던 버그 수정' },
+    { cat: 'ui', text: '헬멧 포함 기본 방어구 세트로 제작한 커스텀 방어구 세트가 재접속 시 사라지던 버그 수정' },
+    { cat: 'perk', text: 'Tactical "Radiating Impact" perk의 VFX 복구' },
+    { cat: 'perk', text: 'Tactical 시그니처 perk "Marked for Death"에 쿨다운이 없던 버그 수정' },
+    { cat: 'perk', text: 'Bulwark "Defensive Mastery" perk에 쿨다운이 없던 버그 수정' },
+    { cat: 'perk', text: 'Sniper 시그니처 perk "Pattern of Excellence" 쿨다운이 2배로 적용되던 버그 수정' },
+    { cat: 'gameplay', text: '무기 투하 포드에서 로드아웃 교체 시 Restorative Stims가 Medicae Stims로 바뀌던 버그 수정' },
+    { cat: 'weapon', text: 'Pyre 계열 무기 perk의 지속 피해(DoT) 중첩이 정상 작동하지 않던 문제 수정' },
+    { cat: 'weapon', text: '일부 권총 버전에서 주/보조 무기 전환 시 건스트라이크 피해량이 영향받던 버그 수정' },
+    { cat: 'gameplay', text: '드물게 Pyreblaster Canister에 건스트라이크를 사용할 수 없던 버그 수정' },
+    { cat: 'ai', text: 'Siege Mode에서 특정 perk 조합으로 Tech Priest가 아군 사격에 사망할 수 있던 버그 수정' },
+    { cat: 'ai', text: 'Siege Mode Hive Tyrant 끼임 문제 다수 수정' },
+    { cat: 'gameplay', text: 'Ordeals 관련 문제 다수 수정' },
+    { cat: 'crash', text: '크래시 수정' },
+    { cat: 'ui', text: '커스터마이징 / 로컬라이징 / UI 사소한 수정 다수' },
+  ]},
+  { patch: '14.0', type: 'major', bugs: [
+    { cat: 'perk', text: 'Sniper "Efficient Readiness"가 "Lingering Concealment" 효과 이후 능력 사용 시 재장전하지 않던 버그 수정' },
+    { cat: 'gameplay', text: '일부 경우 Siege Mode 표창(Accolade) 보상이 지급되지 않던 문제 수정' },
+    { cat: 'weapon', text: 'Heroic Bolt Sniper Rifle에서 "Strong Start" perk가 일관되게 작동하지 않던 버그 수정' },
+    { cat: 'perk', text: '드물게 Zoanthrope에게 Vanguard "Tactical Prowess" perk가 적용되지 않던 버그 수정' },
+    { cat: 'gameplay', text: '"Split Up" / "Squad Unity" 전장 조건이 봇에게 적용되어 게임플레이를 방해하던 버그 수정' },
+    { cat: 'gameplay', text: '"Split Up" / "Squad Unity" 전장 조건이 일관되지 않은 거리에서 활성/비활성화되던 버그 수정' },
+    { cat: 'perk', text: '볼트 계열 무기로 전환 시 Tactical "Kraken Penetration Rounds"가 화상 피해에 영향을 주던 버그 수정' },
+    { cat: 'perk', text: '유탄 발사기 발사체 비행 중 볼트 무기로 전환하면 "Kraken Penetration Rounds"가 해당 발사체에 영향을 주던 버그 수정' },
+    { cat: 'gameplay', text: '"Suspicious Behaviour" 전장 조건이 아군에게 50%가 아닌 전체 피해를 입히던 버그 수정' },
+    { cat: 'weapon', text: 'Heavy Bolt Rifle Relic "Ophelian Liberation Beta" 헤드샷 피해가 제대로 작동하지 않던 문제 수정' },
+    { cat: 'gameplay', text: 'Siege Mode 축복(Blessing) / 속죄(Atonement) 시스템 관련 사소한 수정 다수' },
+    { cat: 'ai', text: 'Scarab Occult Terminator Sorcerer 각종 버그 수정 (PTS 피드백 반영 조정 포함)' },
+    { cat: 'ai', text: '적 애니메이션 관련 사소한 수정 다수' },
+    { cat: 'map', text: '레벨 지형 관련 사소한 수정 다수' },
+    { cat: 'ui', text: '로열리스트 / 카오스 커스터마이징 사소한 수정 다수' },
+    { cat: 'ui', text: '로컬라이징 / UI / 사운드 사소한 수정 다수' },
+    { cat: 'crash', text: '크래시 수정 및 전반적인 안정성 개선' },
+    { cat: 'crash', text: '로딩 시간 최적화 / 메모리 최적화 / 사소한 성능 개선' },
+    { cat: 'net', text: '전반적인 접속 환경 개선' },
+  ]},
 ];
 
 let activeFilter = 'all';
@@ -345,6 +383,8 @@ function render() {
     <div class="stat-card"><div class="val">${shown}</div><div class="lbl">표시된 수정 건수</div></div>
     <div class="stat-card"><div class="val">${total}</div><div class="lbl">전체 수정 건수</div></div>
     <div class="stat-card"><div class="val">${data.length}</div><div class="lbl">패치 수</div></div>
+    <div class="stat-card"><div class="val">${data.filter(p=>p.type==='major').length}</div><div class="lbl">정식 패치</div></div>
+    <div class="stat-card"><div class="val">${data.filter(p=>p.type==='hotfix').length}</div><div class="lbl">핫픽스</div></div>
   `;
 }
 
